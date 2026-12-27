@@ -12,7 +12,7 @@ import urllib.error
 
 from freehand import session
 from freehand.runtime import auth, providers
-from freehand.workbench import WorkbenchError, endpoint, require, validate_advanced
+from freehand.workbench import WorkbenchError, endpoint, require, validate_web_settings
 
 
 def config_of(settings: dict) -> dict:
@@ -159,7 +159,7 @@ def validate(config: Any) -> dict:
     require(isinstance(config, dict) and set(config) <= set(session.CONNECTION_SETTINGS),
             "Unknown connection setting.")
     require(len(json.dumps(config)) <= 100_000, "Connection is too large.")
-    validate_advanced(config)
+    validate_web_settings(config)
     config = {k: deepcopy(v) for k, v in config.items() if v is not None}
     config.setdefault("provider", providers.RESPONSES)
     require(config.get("auth") != "none" or config["provider"] != providers.ANTHROPIC,

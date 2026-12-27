@@ -46,6 +46,17 @@ def git(cwd, *args):
                           text=True, check=True).stdout
 
 
+@pytest.mark.parametrize("config", [
+    {"api_key_command": "local-helper"},
+    {"gateway": {"api_base": "https://gw.example/v1", "api_key_command": ["local-helper"]}},
+])
+def test_web_cannot_set_api_key_commands(client, config):
+    before = session.read_settings()
+    assert post(client, "advanced", values=config)[0] == 400
+    assert post(client, "connection", name="Work", config=config)[0] == 400
+    assert session.read_settings() == before
+
+
 def test_state_survives_server_ports_and_merges_separate_drafts(client, tmp_path):
     assert post(client, "state", changes={"freehand.drafts": {"a": "first"}, "freehand.sideWidth": "333"})[0] == 200
     assert post(client, "state", changes={"freehand.drafts": {"b": "second"}})[0] == 200

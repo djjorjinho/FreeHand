@@ -151,6 +151,19 @@ def test_terminal_picker_uses_safe_error(client, model_service):
         driver.quit()
 
 
+def test_cli_models_uses_the_requested_providers_key(monkeypatch, capsys):
+    session.write_settings({"provider": "openai-responses", "api_key_command": ["unused-command"]})
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "fixture-only")
+
+    def models(key, base, name, timeout):
+        assert name == "anthropic" and key == "fixture-only"
+        return [{"slug": "example-model"}]
+
+    monkeypatch.setattr(session, "refresh_models", models)
+    assert cli.main(["models", "--provider", "anthropic"]) == 0
+    assert capsys.readouterr().out.strip() == "example-model"
+
+
 def test_chatgpt_cli_bounds_signin_and_model_requests(monkeypatch, capsys):
     session.write_settings({"provider": "openai-responses", "auth": "chatgpt"})
     calls = []

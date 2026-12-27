@@ -298,6 +298,12 @@ ADVANCED = {"provider", "model", "api_base", "api_key_env", "api_key_command", "
             "context_window", "max_output_tokens", "image_max_bytes", "model_options", "service_tier"}
 
 
+def validate_web_settings(values: dict) -> None:
+    validate_advanced(values)
+    require("api_key_command" not in values and "api_key_command" not in (values.get("gateway") or {}),
+            "Set api_key_command locally in config.json, not through the web interface.")
+
+
 def validate_advanced(values: dict) -> None:
     for key, value in values.items():
         if value is None:
@@ -646,7 +652,7 @@ class Workbench:
             values = data.get("values")
             require(isinstance(values, dict) and not (set(values) - ADVANCED), "Unknown advanced setting.")
             require(len(json.dumps(values)) <= 100_000, "Settings are too large.")
-            validate_advanced(values)
+            validate_web_settings(values)
             with session._settings_lock():
                 settings = session.read_settings()
                 for key, value in values.items():

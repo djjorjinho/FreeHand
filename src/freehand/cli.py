@@ -395,12 +395,11 @@ def cmd_models(args: argparse.Namespace) -> int:
             print(model["slug"])
         return 0
     prov = providers.get(name)
-    mine = (settings.get("provider") or providers.RESPONSES) == name     # api_base and the key variable are its own
-    base = str((gw or {}).get("api_base") or (mine and settings.get("api_base")) or prov.api_base)
+    own = settings if (settings.get("provider") or providers.RESPONSES) == name else {}
+    base = str((gw or {}).get("api_base") or own.get("api_base") or prov.api_base)
     key_cfg = {"api_base": base,
-               "api_key_env": (gw or {}).get("api_key_env") or (mine and settings.get("api_key_env")),
-               "api_key_command": (gw or {}).get("api_key_command")
-               or (mine and settings.get("api_key_command"))}
+               "api_key_env": (gw or {}).get("api_key_env") or own.get("api_key_env"),
+               "api_key_command": (gw or {}).get("api_key_command") or own.get("api_key_command")}
     env = str(providers.key_env(key_cfg, prov) or "")
     if not base:
         print('This provider has no address of its own: set "api_base" in config.json.', file=sys.stderr)
